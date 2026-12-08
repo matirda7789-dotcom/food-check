@@ -1,0 +1,16 @@
+{
+  "name": "현장 위생점검 통합 조회",
+  "short_name": "위생점검조회",
+  "description": "현장 위생점검 진위확인 및 이력조회 통합 런처",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F4F6F8",
+  "theme_color": "#F4F6F8",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2910/2910768.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

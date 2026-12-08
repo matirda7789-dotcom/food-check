@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F4F6F8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="위생점검조회" />
+  <title>현장 위생점검 통합 조회</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-page: #F4F6F8;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F8FAFC;
+      --text-main: #111315;
+      --text-sub: #4E5968;
+      --text-muted: #8B95A1;
+      --line: #E5E8EB;
+      --blue: #3182F6;
+      --blue-pressed: #1B64DA;
+      --blue-soft: #EBF3FE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      letter-spacing: -0.02em;
+      padding: 24px 18px 56px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 8px 4px 22px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.22;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 14.5px;
+      color: var(--text-sub);
+    }
+
+    .quick-bar {
+      background-color: var(--bg-card);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045);
+    }
+
+    .quick-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .quick-bar-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn-clear-all {
+      background: none;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .btn-clear-all:active {
+      color: var(--text-main);
+    }
+
+    .field-block {
+      margin-bottom: 14px;
+    }
+
+    .field-block:last-of-type {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-group input {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-group input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .input-group input::placeholder {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .btn {
+      height: 46px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:active {
+      background-color: var(--blue-pressed);
+    }
+
+    .btn-sub {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .btn-digits {
+      width: 100%;
+      height: 40px;
+      margin-top: 8px;
+      border-radius: 11px;
+      background-color: var(--blue-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .guide-note {
+      font-size: 12px;
+      color: var(--text-sub);
+      background-color: var(--bg-soft);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 16px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      height: 36px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--bg-card);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .chip.active {
+      background-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background-color: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .index-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .check-box {
+      background-color: var(--bg-soft);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .check-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .action-link {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background-color: rgba(17, 19, 21, 0.9);
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">FIELD VERIFICATION HUB</div>
+      <h1>현장 위생점검 조회</h1>
+      <p>사진에서 복사한 번호와 제조사·수입사를 임시 저장해 두고 바로 조회합니다.</p>
+    </header>
+
+    <section class="quick-bar">
+      <div class="quick-bar-top">
+        <span class="quick-bar-title">현장 정보 붙여넣기 · 복사</span>
+        <button type="button" class="btn-clear-all" onclick="clearAll()">전체 지움</button>
+      </div>
+
+      <div class="field-block">
+        <label class="field-label" for="numInput">번호 (이력번호 · 발급번호 · 품목보고번호)</label>
+        <div class="input-group">
+          <input type="text" id="numInput" placeholder="번호 붙여넣기" oninput="saveMemo()" />
+          <button type="button" class="btn btn-primary" onclick="copyField('numInput', '번호가 복사되었습니다.')">복사</button>
+        </div>
+        <button type="button" class="btn btn-digits" onclick="keepDigitsOnly()">숫자만 남기기 & 복사</button>
+      </div>
+
+      <div class="field-block">
+        <label class="field-label" for="companyInput">제조사 · 수입사</label>
+        <div class="input-group">
+          <input type="text" id="companyInput" placeholder="제조사 또는 수입사명 붙여넣기" oninput="saveMemo()" />
+          <button type="button" class="btn btn-sub" onclick="copyField('companyInput', '제조사·수입사가 복사되었습니다.')">복사</button>
+        </div>
+      </div>
+
+      <div class="guide-note">
+        사진 앱에서 텍스트를 꾹 눌러 복사 → 각 칸에 붙여넣기 → 필요한 항목의 [복사]를 눌러 조회 사이트에 붙여넣으세요.
+      </div>
+    </section>
+
+    <nav class="filter-row" aria-label="조회 항목 필터">
+      <button class="chip active" onclick="filterCards('all', this)">전체 6</button>
+      <button class="chip" onclick="filterCards('license', this)">인허가·식품</button>
+      <button class="chip" onclick="filterCards('import', this)">수입식품</button>
+      <button class="chip" onclick="filterCards('trace', this)">보건증·이력제</button>
+    </nav>
+
+    <main class="grid" id="cardGrid">
+      <article class="card" data-category="license">
+        <div class="card-top">
+          <span class="badge">식품안전나라</span>
+          <span class="index-label">01</span>
+        </div>
+        <h2 class="card-title">업체 검색 (인허가)</h2>
+        <div class="check-box">
+          <span class="check-label">대조 포인트</span>
+          영업등록·신고번호, 업종, 소재지 및 영업상태(정상 여부) 일치 확인
+        </div>
+        <a class="action-link" href="https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoCompany.do?menu_grp=MENU_NEW04&menu_no=2813" target="_blank" rel="noopener noreferrer">업체 검색 열기</a>
+      </article>
+
+      <article class="card" data-category="license">
+        <div class="card-top">
+          <span class="badge">식품안전나라</span>
+          <span class="index-label">02</span>
+        </div>
+        <h2 class="card-title">국내 식품 검색</h2>
+        <div class="check-box">
+          <span class="check-label">대조 포인트</span>
+          품목제조보고번호, 제품명, 소비기한, 보관방법이 현물 표시사항과 같은지 확인
+        </div>
+        <a class="action-link" href="https://www.foodsafetykorea.go.kr/portal/specialinfo/searchInfoProduct.do?menu_grp=MENU_NEW04&menu_no=2815" target="_blank" rel="noopener noreferrer">국내 식품 조회 열기</a>
+      </article>
+
+      <article class="card" data-category="import">
+        <div class="card-top">
+          <span class="badge">수입식품정보마루</span>
+          <span class="index-label">03</span>
+        </div>
+        <h2 class="card-title">수입 식품 조회</h2>
+        <div class="check-box">
+          <span class="check-label">대조 포인트</span>
+          수입신고확인증 번호·B/L번호·제조사·수입업체명 및 한글표시사항 일치 확인
+        </div>
+        <a class="action-link" href="https://impfood.mfds.go.kr/CFCCC01F01" target="_blank" rel="noopener noreferrer">수입 식품 조회 열기</a>
+      </article>
+
+      <article class="card" data-category="trace">
+        <div class="card-top">
+          <span class="badge">E보건소</span>
+          <span class="index-label">04</span>
+        </div>
+        <h2 class="card-title">건강진단결과서 진위확인</h2>
+        <div class="check-box">
+          <span class="check-label">대조 포인트</span>
+          발급번호(16자리) 입력 후 성명, 검진일자(유효기간), 판정결과(정상) 대조
+        </div>
+        <a class="action-link" href="https://www.e-health.go.kr/gh/caSrvcGud/selectDocOtxtCnfmGud.do?menuId=200032" target="_blank" rel="noopener noreferrer">E보건소 진위확인 열기</a>
+      </article>
+
+      <article class="card" data-category="trace">
+        <div class="card-top">
+          <span class="badge">축산물이력제</span>
+          <span class="index-label">05</span>
+        </div>
+        <h2 class="card-title">축산물 이력번호 조회</h2>
+        <div class="check-box">
+          <span class="check-label">대조 포인트</span>
+          이력번호(12자리) 또는 묶음번호 입력 후 원산지·등급·도축/포장업소 확인
+        </div>
+        <a class="action-link" href="https://www.mtrace.go.kr/" target="_blank" rel="noopener noreferrer">축산물이력제 열기</a>
+      </article>
+
+      <article class="card" data-category="trace">
+        <div class="card-top">
+          <span class="badge">식품이력정보조회</span>
+          <span class="index-label">06</span>
+        </div>
+        <h2 class="card-title">식품이력정보 조회</h2>
+        <div class="check-box">
+          <span class="check-label">대조 포인트</span>
+          식품이력추적관리번호 입력 후 제조일자·원재료·유통 이력 대조
+        </div>
+        <a class="action-link" href="https://www.tfood.go.kr/tfweb/nhq/nhq201Search.do" target="_blank" rel="noopener noreferrer">식품이력정보 조회 열기</a>
+      </article>
+    </main>
+
+    <footer>
+      입력값은 브라우저 기기 내에만 임시 저장되며 별도 서버로 전송되지 않습니다.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">알림</div>
+
+  <script>
+    const STORAGE_NUM = 'inspection_num_v1';
+    const STORAGE_COMP = 'inspection_comp_v1';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedNum = localStorage.getItem(STORAGE_NUM);
+      const savedComp = localStorage.getItem(STORAGE_COMP);
+      if (savedNum) document.getElementById('numInput').value = savedNum;
+      if (savedComp) document.getElementById('companyInput').value = savedComp;
+    });
+
+    function saveMemo() {
+      localStorage.setItem(STORAGE_NUM, document.getElementById('numInput').value);
+      localStorage.setItem(STORAGE_COMP, document.getElementById('companyInput').value);
+    }
+
+    function clearAll() {
+      document.getElementById('numInput').value = '';
+      document.getElementById('companyInput').value = '';
+      localStorage.removeItem(STORAGE_NUM);
+      localStorage.removeItem(STORAGE_COMP);
+      showToast('모든 입력값을 지웠습니다.');
+    }
+
+    function keepDigitsOnly() {
+      const input = document.getElementById('numInput');
+      const cleaned = input.value.replace(/[^0-9]/g, '');
+      if (!cleaned) {
+        showToast('남길 숫자가 없습니다.');
+        return;
+      }
+      input.value = cleaned;
+      saveMemo();
+      copyText(cleaned, '숫자만 남기고 복사했습니다.');
+    }
+
+    function copyField(elementId, successMsg) {
+      const val = document.getElementById(elementId).value;
+      copyText(val, successMsg);
+    }
+
+    function copyText(text, successMsg = '복사되었습니다.') {
+      const trimmed = (text || '').trim();
+      if (!trimmed) {
+        showToast('복사할 내용이 없습니다.');
+        return;
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(trimmed).then(() => showToast(successMsg));
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = trimmed;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast(successMsg);
+      }
+    }
+
+    function filterCards(category, btn) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.card').forEach(card => {
+        card.style.display = (category === 'all' || card.dataset.category === category) ? 'block' : 'none';
+      });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
