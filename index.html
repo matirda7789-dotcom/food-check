@@ -45,7 +45,7 @@
     }
 
     header {
-      padding: 8px 4px 22px;
+      padding: 8px 4px 20px;
     }
 
     .eyebrow {
@@ -80,7 +80,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       gap: 8px;
     }
 
@@ -102,14 +102,6 @@
 
     .btn-clear-all:active {
       color: var(--text-main);
-    }
-
-    .field-block {
-      margin-bottom: 14px;
-    }
-
-    .field-block:last-of-type {
-      margin-bottom: 12px;
     }
 
     .field-label {
@@ -156,7 +148,7 @@
       font-weight: 700;
       cursor: pointer;
       border: none;
-      padding: 0 16px;
+      padding: 0 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -168,6 +160,12 @@
       transform: scale(0.97);
     }
 
+    .btn-paste {
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--line);
+    }
+
     .btn-primary {
       background-color: var(--blue);
       color: #FFFFFF;
@@ -175,11 +173,6 @@
 
     .btn-primary:active {
       background-color: var(--blue-pressed);
-    }
-
-    .btn-sub {
-      background-color: var(--text-main);
-      color: #FFFFFF;
     }
 
     .btn-digits {
@@ -193,7 +186,56 @@
       font-weight: 700;
     }
 
+    .history-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .history-chip {
+      border: 1px solid var(--line);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-chip:active {
+      background-color: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
     .guide-note {
+      margin-top: 12px;
       font-size: 12px;
       color: var(--text-sub);
       background-color: var(--bg-soft);
@@ -342,34 +384,33 @@
     <header>
       <div class="eyebrow">FIELD VERIFICATION HUB</div>
       <h1>현장 위생점검 조회</h1>
-      <p>사진에서 복사한 번호와 제조사·수입사를 임시 저장해 두고 바로 조회합니다.</p>
+      <p>복사한 번호를 빠르게 정리·복사하고, 최근 번호를 탭해 다시 꺼내 씁니다.</p>
     </header>
 
     <section class="quick-bar">
       <div class="quick-bar-top">
-        <span class="quick-bar-title">현장 정보 붙여넣기 · 복사</span>
+        <span class="quick-bar-title">번호 빠른 복사 · 최근 히스토리</span>
         <button type="button" class="btn-clear-all" onclick="clearAll()">전체 지움</button>
       </div>
 
-      <div class="field-block">
-        <label class="field-label" for="numInput">번호 (이력번호 · 발급번호 · 품목보고번호)</label>
-        <div class="input-group">
-          <input type="text" id="numInput" placeholder="번호 붙여넣기" oninput="saveMemo()" />
-          <button type="button" class="btn btn-primary" onclick="copyField('numInput', '번호가 복사되었습니다.')">복사</button>
-        </div>
-        <button type="button" class="btn btn-digits" onclick="keepDigitsOnly()">숫자만 남기기 & 복사</button>
+      <label class="field-label" for="numInput">번호 (이력번호 · 발급번호 · 품목보고번호)</label>
+      <div class="input-group">
+        <input type="text" id="numInput" placeholder="번호 붙여넣기 또는 직접 입력" oninput="saveMemo()" />
+        <button type="button" class="btn btn-paste" onclick="pasteFromClipboard()">붙여넣기</button>
+        <button type="button" class="btn btn-primary" onclick="copyCurrentNumber()">복사</button>
       </div>
+      <button type="button" class="btn btn-digits" onclick="keepDigitsOnly()">숫자만 남기기 & 복사</button>
 
-      <div class="field-block">
-        <label class="field-label" for="companyInput">제조사 · 수입사</label>
-        <div class="input-group">
-          <input type="text" id="companyInput" placeholder="제조사 또는 수입사명 붙여넣기" oninput="saveMemo()" />
-          <button type="button" class="btn btn-sub" onclick="copyField('companyInput', '제조사·수입사가 복사되었습니다.')">복사</button>
+      <div class="history-section">
+        <div class="history-header">
+          <span>최근 번호 (탭하면 입력 및 복사)</span>
+          <span id="historyCount">0/4</span>
         </div>
+        <div class="history-list" id="historyList"></div>
       </div>
 
       <div class="guide-note">
-        사진 앱에서 텍스트를 꾹 눌러 복사 → 각 칸에 붙여넣기 → 필요한 항목의 [복사]를 눌러 조회 사이트에 붙여넣으세요.
+        사진에서 번호 복사 → [붙여넣기] 또는 칸에 입력 → [복사] 또는 [숫자만 남기기 & 복사] 후 조회 사이트에서 붙여넣으세요.
       </div>
     </section>
 
@@ -461,34 +502,103 @@
     </main>
 
     <footer>
-      입력값은 브라우저 기기 내에만 임시 저장되며 별도 서버로 전송되지 않습니다.
+      입력값과 최근 번호는 브라우저 기기 내에만 임시 저장되며 별도 서버로 전송되지 않습니다.
     </footer>
   </div>
 
   <div class="toast" id="toast">알림</div>
 
   <script>
-    const STORAGE_NUM = 'inspection_num_v1';
-    const STORAGE_COMP = 'inspection_comp_v1';
+    const STORAGE_NUM = 'inspection_num_v2';
+    const STORAGE_HISTORY = 'inspection_history_v2';
+    const MAX_HISTORY = 4;
+    let toastTimer = null;
 
     window.addEventListener('DOMContentLoaded', () => {
       const savedNum = localStorage.getItem(STORAGE_NUM);
-      const savedComp = localStorage.getItem(STORAGE_COMP);
-      if (savedNum) document.getElementById('numInput').value = savedNum;
-      if (savedComp) document.getElementById('companyInput').value = savedComp;
+      if (savedNum) {
+        document.getElementById('numInput').value = savedNum;
+      }
+      renderHistory(loadHistory());
     });
 
     function saveMemo() {
       localStorage.setItem(STORAGE_NUM, document.getElementById('numInput').value);
-      localStorage.setItem(STORAGE_COMP, document.getElementById('companyInput').value);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_HISTORY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function pushHistory(value) {
+      const cleaned = (value || '').trim();
+      if (!cleaned) return;
+      const next = [cleaned, ...loadHistory().filter(item => item !== cleaned)].slice(0, MAX_HISTORY);
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(next));
+      renderHistory(next);
+    }
+
+    function renderHistory(items) {
+      const listEl = document.getElementById('historyList');
+      const countEl = document.getElementById('historyCount');
+      countEl.textContent = `${items.length}/${MAX_HISTORY}`;
+
+      if (!items.length) {
+        listEl.innerHTML = '<span class="history-empty">복사하거나 숫자만 남긴 번호가 여기에 최대 4개까지 쌓입니다.</span>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      items.forEach((num) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'history-chip';
+        btn.textContent = num;
+        btn.title = `${num} 입력 및 복사`;
+        btn.onclick = () => {
+          const input = document.getElementById('numInput');
+          input.value = num;
+          saveMemo();
+          copyText(num, '최근 번호를 복사했습니다.', false);
+        };
+        listEl.appendChild(btn);
+      });
     }
 
     function clearAll() {
       document.getElementById('numInput').value = '';
-      document.getElementById('companyInput').value = '';
       localStorage.removeItem(STORAGE_NUM);
-      localStorage.removeItem(STORAGE_COMP);
-      showToast('모든 입력값을 지웠습니다.');
+      localStorage.removeItem(STORAGE_HISTORY);
+      renderHistory([]);
+      showToast('입력값과 최근 번호를 지웠습니다.');
+    }
+
+    async function pasteFromClipboard() {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        document.getElementById('numInput').focus();
+        showToast('입력창을 길게 눌러 붙여넣어 주세요.');
+        return;
+      }
+      try {
+        const text = await navigator.clipboard.readText();
+        const trimmed = (text || '').trim();
+        if (!trimmed) {
+          showToast('클립보드에 붙여넣을 내용이 없습니다.');
+          return;
+        }
+        document.getElementById('numInput').value = trimmed;
+        saveMemo();
+        showToast('클립보드 번호를 붙여넣었습니다.');
+      } catch (err) {
+        document.getElementById('numInput').focus();
+        showToast('붙여넣기 권한이 필요해 입력창에 직접 붙여넣어 주세요.');
+      }
     }
 
     function keepDigitsOnly() {
@@ -500,31 +610,47 @@
       }
       input.value = cleaned;
       saveMemo();
-      copyText(cleaned, '숫자만 남기고 복사했습니다.');
+      copyText(cleaned, '숫자만 남기고 복사했습니다.', true);
     }
 
-    function copyField(elementId, successMsg) {
-      const val = document.getElementById(elementId).value;
-      copyText(val, successMsg);
+    function copyCurrentNumber() {
+      const val = document.getElementById('numInput').value;
+      copyText(val, '번호가 복사되었습니다.', true);
     }
 
-    function copyText(text, successMsg = '복사되었습니다.') {
+    function copyText(text, successMsg = '복사되었습니다.', recordHistory = true) {
       const trimmed = (text || '').trim();
       if (!trimmed) {
         showToast('복사할 내용이 없습니다.');
         return;
       }
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(trimmed).then(() => showToast(successMsg));
-      } else {
-        const temp = document.createElement('textarea');
-        temp.value = trimmed;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
+
+      const finish = () => {
+        if (recordHistory) pushHistory(trimmed);
         showToast(successMsg);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(trimmed).then(finish).catch(() => {
+          fallbackCopy(trimmed);
+          finish();
+        });
+      } else {
+        fallbackCopy(trimmed);
+        finish();
       }
+    }
+
+    function fallbackCopy(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
     }
 
     function filterCards(category, btn) {
@@ -540,7 +666,8 @@
       const toast = document.getElementById('toast');
       toast.textContent = message;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 1800);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
     }
 
     if ('serviceWorker' in navigator) {
